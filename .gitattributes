@@ -1,0 +1,2 @@
+# the hook must keep LF endings, or sh cannot run it on a Windows clone
+hooks/* text eol=lf

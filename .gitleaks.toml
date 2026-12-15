@@ -1,0 +1,18 @@
+# gitleaks config: default rules + a few BI-specific ones. Use: gitleaks detect --config .gitleaks.toml
+[extend]
+useDefault = true
+
+[[rules]]
+id = "grafana-service-account-token"
+description = "Grafana service account token"
+regex = '''glsa_[A-Za-z0-9_]{20,}'''
+
+[[rules]]
+id = "sql-connection-string-password"
+description = "Password inside a SQL / ODBC connection string"
+regex = '''(?i)(?:password|pwd)\s*=\s*[^;'"\s<>{}$]{3,}'''
+
+[[rules]]
+id = "windows-sid"
+description = "Windows SID (e.g. RLS role members in a .bim)"
+regex = '''S-1-5-21-\d+-\d+-\d+-\d+'''
