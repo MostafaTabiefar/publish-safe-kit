@@ -93,10 +93,20 @@ def load_denylist(path):
     return terms
 
 
+def load_owner(path):
+    """Owner names and accounts that may appear in LICENSE files (copyright lines), even if denylisted."""
+    if not path or not os.path.exists(path):
+        return []
+    names = [ln.split("#", 1)[0].strip() for ln in open(path, encoding="utf-8")]
+    return [re.compile(re.escape(n), re.I) for n in sorted(filter(None, names), key=len, reverse=True)]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder")
     ap.add_argument("--denylist", default=os.environ.get("PUBLISH_DENYLIST", os.path.expanduser("~/.publish-denylist.txt")))
+    ap.add_argument("--owner", default=os.environ.get("PUBLISH_OWNER", os.path.expanduser("~/.publish-owner.txt")),
+                    help="names/accounts allowed in LICENSE* files only (one per line)")
     ap.add_argument("--staged", action="store_true")
     ap.add_argument("--all-files", action="store_true")
     a = ap.parse_args()
@@ -104,6 +114,7 @@ def main():
         sys.stdout.reconfigure(encoding="utf-8")
 
     deny = load_denylist(a.denylist)
+    owner = load_owner(a.owner)
     files = None if a.all_files else git_files(a.folder, a.staged)
     mode = "git" if files is not None else "walk"
     files = files if files is not None else list(walk(a.folder))
@@ -124,9 +135,14 @@ def main():
             continue
         # lockfiles carry third-party package metadata (authors' public emails): check them for secrets only
         is_lock = os.path.basename(path).lower() in LOCKFILES
+        is_license = os.path.basename(path).upper().startswith("LICENSE")
         for n, line in enumerate(text.splitlines(), 1):
+            checked = line
+            if is_license:                          # the owner may name themselves as copyright holder
+                for rx_o in owner:
+                    checked = rx_o.sub("", checked)
             for t, rx in deny:
-                if rx.search(line):
+                if rx.search(checked):
                     print(f"{rel}:{n}: [denylist] {mask(t)}")
                     findings += 1
             for label, rx in PATTERNS:

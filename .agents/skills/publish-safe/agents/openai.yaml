@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prepare a Public Repository"
+  short_description: "Scan and rebuild work code for safe publishing"
+  default_prompt: "Use $publish-safe to review this folder for publication and report finding locations without exposing secret values."

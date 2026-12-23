@@ -14,3 +14,7 @@ done
   echo "publish-safe-kit: commit blocked. Fix the findings above, or (if they are false positives) adjust the allow-list."
   exit 1
 }
+"$PY" -I "$KIT_DIR/check_skill_copies.py" "$REPO_DIR" || {
+  echo "publish-safe-kit: commit blocked. The .claude and .agents copies of a skill must match."
+  exit 1
+}

@@ -6,6 +6,7 @@ Tools for turning work-derived code into public repos **without leaking** secret
 |---|---|
 | `publish_scan.py` | Scanner (stdlib only). It checks secrets (keys, tokens, JWTs, connection-string passwords), private IPs, Windows user paths, emails, phone numbers and SIDs, plus **your own denylist** of company, project and person names in file contents *and* file names |
 | `hooks/pre-commit` | Runs the scanner on staged files and blocks the commit if anything is found |
+| `check_skill_copies.py` | Run by the hook too: fails when a skill's `.claude/skills` and `.agents/skills` copies differ, so Claude Code and Codex follow the same instructions |
 | `.gitleaks.toml` | gitleaks config: the default rules plus Grafana tokens, connection-string passwords and Windows SIDs |
 | [CHECKLIST.md](CHECKLIST.md) | What to check before the first push: permission, secrets, identity, data, project hygiene |
 | `.claude/skills/publish-safe/` | Claude Code skill: sanitize an internal project into a public one, step by step |
@@ -34,3 +35,9 @@ binary files to review by eye (2): docs/demo.png, assets/logo.svg
 ```
 
 The scanner is a safety net, not a guarantee. Read [CHECKLIST.md](CHECKLIST.md). The biggest leaks are usually *meaningful names* (tables, measures, segments) and *real data in examples*, not secrets.
+
+## Use with AI agents
+
+Use the repository skill [$publish-safe](.agents/skills/publish-safe/SKILL.md) from this checkout with ChatGPT/Codex tools. For a chat without filesystem access, attach the selected instructions and task files instead.
+
+See [AI usage and an example request](docs/using-with-ai.md) for setup, scope and validation limits.
