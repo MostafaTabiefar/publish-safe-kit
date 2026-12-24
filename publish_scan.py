@@ -101,6 +101,11 @@ def load_owner(path):
     return [re.compile(re.escape(n), re.I) for n in sorted(filter(None, names), key=len, reverse=True)]
 
 
+def owner_paths(owner):
+    """The owner's account as part of a repo path (owner/repo, github.com/owner/...) is fine in any file."""
+    return [re.compile(rx.pattern + r"(?=/)", re.I) for rx in owner]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder")
@@ -115,6 +120,7 @@ def main():
 
     deny = load_denylist(a.denylist)
     owner = load_owner(a.owner)
+    owner_in_path = owner_paths(owner)
     files = None if a.all_files else git_files(a.folder, a.staged)
     mode = "git" if files is not None else "walk"
     files = files if files is not None else list(walk(a.folder))
@@ -138,9 +144,8 @@ def main():
         is_license = os.path.basename(path).upper().startswith("LICENSE")
         for n, line in enumerate(text.splitlines(), 1):
             checked = line
-            if is_license:                          # the owner may name themselves as copyright holder
-                for rx_o in owner:
-                    checked = rx_o.sub("", checked)
+            for rx_o in (owner if is_license else owner_in_path):   # copyright holder / own repo paths
+                checked = rx_o.sub("", checked)
             for t, rx in deny:
                 if rx.search(checked):
                     print(f"{rel}:{n}: [denylist] {mask(t)}")

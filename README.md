@@ -6,6 +6,7 @@ Tools for turning work-derived code into public repos **without leaking** secret
 |---|---|
 | `publish_scan.py` | Scanner (stdlib only). It checks secrets (keys, tokens, JWTs, connection-string passwords), private IPs, Windows user paths, emails, phone numbers and SIDs, plus **your own denylist** of company, project and person names in file contents *and* file names |
 | `hooks/pre-commit` | Runs the scanner on staged files and blocks the commit if anything is found |
+| `~/.publish-owner.txt` | Optional: your own name and account. Allowed in LICENSE files, and the account in repo paths (`owner/repo`); everywhere else they are still findings |
 | `check_skill_copies.py` | Run by the hook too: fails when a skill's `.claude/skills` and `.agents/skills` copies differ, so Claude Code and Codex follow the same instructions |
 | `.gitleaks.toml` | gitleaks config: the default rules plus Grafana tokens, connection-string passwords and Windows SIDs |
 | [CHECKLIST.md](CHECKLIST.md) | What to check before the first push: permission, secrets, identity, data, project hygiene |
@@ -41,3 +42,11 @@ The scanner is a safety net, not a guarantee. Read [CHECKLIST.md](CHECKLIST.md).
 Use the repository skill [$publish-safe](.agents/skills/publish-safe/SKILL.md) from this checkout with ChatGPT/Codex tools. For a chat without filesystem access, attach the selected instructions and task files instead.
 
 See [AI usage and an example request](docs/using-with-ai.md) for setup, scope and validation limits.
+
+## Install the agent skill
+
+```bash
+npx skills add MostafaTabiefar/publish-safe-kit
+```
+
+This adds the skill to Claude Code, Codex, Cursor, Gemini CLI or another agent through the open [skills CLI](https://skills.sh). The skill uses this repository's tools and docs, so also clone the repository (`git clone https://github.com/MostafaTabiefar/publish-safe-kit`) and open your agent in that folder.
